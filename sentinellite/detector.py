@@ -1,0 +1,48 @@
+"""Explainable authentication detections for synthetic event data."""
+
+from collections import defaultdict
+from datetime import timedelta
+
+from sentinellite.models import Alert, AuthEvent
+
+
+def detect_brute_force(
+    events: list[AuthEvent], threshold: int = 5, window_minutes: int = 10
+) -> list[Alert]:
+    """Flag a username/IP pair with at least `threshold` failures in a time window."""
+    if threshold < 2:
+        raise ValueError("threshold must be at least 2")
+    if window_minutes < 1:
+        raise ValueError("window_minutes must be at least 1")
+
+    failures: dict[tuple[str, str], list[AuthEvent]] = defaultdict(list)
+    for event in events:
+        if event.status == "failed":
+            failures[(event.username, event.source_ip)].append(event)
+
+    alerts: list[Alert] = []
+    window = timedelta(minutes=window_minutes)
+    for (username, source_ip), attempts in sorted(failures.items()):
+        attempts.sort(key=lambda event: event.timestamp)
+        left = 0
+        for right, current in enumerate(attempts):
+            while current.timestamp - attempts[left].timestamp > window:
+                left += 1
+            count = right - left + 1
+            if count == threshold:
+                evidence = attempts[left : right + 1]
+                alerts.append(
+                    Alert(
+                        rule_id="AUTH-BRUTE-FORCE-001",
+                        severity="high",
+                        summary=f"Repeated failed logins for account '{username}'",
+                        username=username,
+                        source_ip=source_ip,
+                        first_seen=evidence[0].timestamp.isoformat(),
+                        last_seen=current.timestamp.isoformat(),
+                        evidence_count=len(evidence),
+                        mitre_technique="T1110 - Brute Force",
+                        recommendation="Review the source and account activity; confirm whether the attempts were authorised.",
+                    )
+                )
+    return alerts
