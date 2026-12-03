@@ -1,0 +1,61 @@
+[
+  {
+    "scenario_id": "single_account_brute_force",
+    "description": "Five failed logins target one account from one source within ten minutes.",
+    "expected_alerts": ["AUTH-BRUTE-FORCE-001"],
+    "events": [
+      {"timestamp": "2026-12-03T10:00:00Z", "username": "alex", "source_ip": "203.0.113.10", "status": "failed"},
+      {"timestamp": "2026-12-03T10:01:00Z", "username": "alex", "source_ip": "203.0.113.10", "status": "failed"},
+      {"timestamp": "2026-12-03T10:02:00Z", "username": "alex", "source_ip": "203.0.113.10", "status": "failed"},
+      {"timestamp": "2026-12-03T10:03:00Z", "username": "alex", "source_ip": "203.0.113.10", "status": "failed"},
+      {"timestamp": "2026-12-03T10:04:00Z", "username": "alex", "source_ip": "203.0.113.10", "status": "failed"}
+    ]
+  },
+  {
+    "scenario_id": "password_spray",
+    "description": "One source makes a failed login attempt against five distinct accounts.",
+    "expected_alerts": ["AUTH-PASSWORD-SPRAY-001"],
+    "events": [
+      {"timestamp": "2026-12-03T11:00:00Z", "username": "casey", "source_ip": "203.0.113.20", "status": "failed"},
+      {"timestamp": "2026-12-03T11:01:00Z", "username": "jordan", "source_ip": "203.0.113.20", "status": "failed"},
+      {"timestamp": "2026-12-03T11:02:00Z", "username": "morgan", "source_ip": "203.0.113.20", "status": "failed"},
+      {"timestamp": "2026-12-03T11:03:00Z", "username": "riley", "source_ip": "203.0.113.20", "status": "failed"},
+      {"timestamp": "2026-12-03T11:04:00Z", "username": "taylor", "source_ip": "203.0.113.20", "status": "failed"}
+    ]
+  },
+  {
+    "scenario_id": "successful_signins",
+    "description": "Several accounts sign in successfully from one source.",
+    "expected_alerts": [],
+    "events": [
+      {"timestamp": "2026-12-03T12:00:00Z", "username": "casey", "source_ip": "203.0.113.30", "status": "success"},
+      {"timestamp": "2026-12-03T12:01:00Z", "username": "jordan", "source_ip": "203.0.113.30", "status": "success"},
+      {"timestamp": "2026-12-03T12:02:00Z", "username": "morgan", "source_ip": "203.0.113.30", "status": "success"},
+      {"timestamp": "2026-12-03T12:03:00Z", "username": "riley", "source_ip": "203.0.113.30", "status": "success"},
+      {"timestamp": "2026-12-03T12:04:00Z", "username": "taylor", "source_ip": "203.0.113.30", "status": "success"}
+    ]
+  },
+  {
+    "scenario_id": "below_brute_force_threshold",
+    "description": "Four failed logins target one account, below the brute-force threshold.",
+    "expected_alerts": [],
+    "events": [
+      {"timestamp": "2026-12-03T13:00:00Z", "username": "sam", "source_ip": "203.0.113.40", "status": "failed"},
+      {"timestamp": "2026-12-03T13:01:00Z", "username": "sam", "source_ip": "203.0.113.40", "status": "failed"},
+      {"timestamp": "2026-12-03T13:02:00Z", "username": "sam", "source_ip": "203.0.113.40", "status": "failed"},
+      {"timestamp": "2026-12-03T13:03:00Z", "username": "sam", "source_ip": "203.0.113.40", "status": "failed"}
+    ]
+  },
+  {
+    "scenario_id": "benign_shared_network",
+    "description": "Five different users mistype a password while sharing one office egress IP.",
+    "expected_alerts": [],
+    "events": [
+      {"timestamp": "2026-12-03T14:00:00Z", "username": "casey", "source_ip": "198.51.100.50", "status": "failed"},
+      {"timestamp": "2026-12-03T14:01:00Z", "username": "jordan", "source_ip": "198.51.100.50", "status": "failed"},
+      {"timestamp": "2026-12-03T14:02:00Z", "username": "morgan", "source_ip": "198.51.100.50", "status": "failed"},
+      {"timestamp": "2026-12-03T14:03:00Z", "username": "riley", "source_ip": "198.51.100.50", "status": "failed"},
+      {"timestamp": "2026-12-03T14:04:00Z", "username": "taylor", "source_ip": "198.51.100.50", "status": "failed"}
+    ]
+  }
+]

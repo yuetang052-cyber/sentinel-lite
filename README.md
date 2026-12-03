@@ -19,6 +19,16 @@ python3 -m sentinellite.cli data/samples/auth_events.jsonl
 
 The demo should report a brute-force alert and a password-spraying alert, with the source IP, time window, evidence, MITRE ATT&CK technique, and suggested investigation action.
 
+## Measure detection quality
+
+Run the labelled synthetic scenarios and print precision, recall, F1, and the confusion counts:
+
+```bash
+python3 -m sentinellite.evaluate data/evaluation/scenarios.json
+```
+
+The dataset includes a benign shared-network case to demonstrate a possible password-spray false positive. These small synthetic scores explain rule behavior; they are not a claim about production accuracy. See [the evaluation notes](docs/evaluation.md) for the method and limitations.
+
 ## Detection rules
 
 - **Brute force:** at least 5 failed logins for one username from one source IP within 10 minutes.
@@ -46,16 +56,16 @@ Start the local web app:
 python -m uvicorn sentinellite.web:app --reload
 ```
 
-Then open `http://127.0.0.1:8000` in a browser. The dashboard can filter alerts by severity and detection rule. The JSON alert endpoint is available at `/api/alerts`, and `/docs` shows the interactive API documentation.
+Then open `http://127.0.0.1:8000` in a browser. The dashboard can filter alerts by severity and detection rule. The JSON alert endpoint is available at `http://127.0.0.1:8000/api/alerts`, and `http://127.0.0.1:8000/docs` shows the interactive API documentation.
 
 ## Current scope
 
 This is a local learning and portfolio lab. It does not connect to real systems, block accounts, or perform network activity. The sample addresses are reserved documentation addresses.
 
-## Planned milestones
+## Project status
 
-1. Parse and validate synthetic authentication logs.
-2. Add more explainable detection rules and severity levels.
-3. Add labeled scenarios and measure precision and recall.
-4. Expose alerts through a small API and demo interface.
-5. Add CI, a threat model, an architecture diagram, and an analyst runbook.
+- Parse and validate synthetic authentication logs.
+- Detect brute force and password spraying with explainable rules.
+- Review labelled scenarios and report detection metrics.
+- Expose alerts through a local API and dashboard.
+- Document the architecture, threat model, and analyst runbook.
