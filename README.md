@@ -24,6 +24,12 @@ The demo should report a brute-force alert and a password-spraying alert, with t
 - **Brute force:** at least 5 failed logins for one username from one source IP within 10 minutes.
 - **Password spraying:** failed logins against at least 5 distinct usernames from one source IP within 10 minutes. This is a heuristic: the sample logs do not contain passwords, and shared networks can produce false positives.
 
+## Security engineering notes
+
+- [Architecture](docs/architecture.md)
+- [Threat model](docs/threat-model.md)
+- [Credential attack triage runbook](docs/runbooks/credential-attacks.md)
+
 ## Start the local dashboard
 
 Create a virtual environment and install the project dependencies:
