@@ -41,8 +41,52 @@ def detect_brute_force(
                         first_seen=evidence[0].timestamp.isoformat(),
                         last_seen=current.timestamp.isoformat(),
                         evidence_count=len(evidence),
+                        targeted_usernames=[username],
                         mitre_technique="T1110 - Brute Force",
                         recommendation="Review the source and account activity; confirm whether the attempts were authorised.",
+                    )
+                )
+    return alerts
+
+
+def detect_password_spray(
+    events: list[AuthEvent], min_accounts: int = 5, window_minutes: int = 10
+) -> list[Alert]:
+    """Flag one source IP failing against several distinct accounts in a time window."""
+    if min_accounts < 2:
+        raise ValueError("min_accounts must be at least 2")
+    if window_minutes < 1:
+        raise ValueError("window_minutes must be at least 1")
+
+    failures: dict[str, list[AuthEvent]] = defaultdict(list)
+    for event in events:
+        if event.status == "failed":
+            failures[event.source_ip].append(event)
+
+    alerts: list[Alert] = []
+    window = timedelta(minutes=window_minutes)
+    for source_ip, attempts in sorted(failures.items()):
+        attempts.sort(key=lambda event: event.timestamp)
+        left = 0
+        for right, current in enumerate(attempts):
+            while current.timestamp - attempts[left].timestamp > window:
+                left += 1
+            evidence = attempts[left : right + 1]
+            usernames = sorted({event.username for event in evidence})
+            if len(usernames) == min_accounts:
+                alerts.append(
+                    Alert(
+                        rule_id="AUTH-PASSWORD-SPRAY-001",
+                        severity="high",
+                        summary="One source attempted authentication against several accounts",
+                        username=None,
+                        source_ip=source_ip,
+                        first_seen=evidence[0].timestamp.isoformat(),
+                        last_seen=current.timestamp.isoformat(),
+                        evidence_count=len(evidence),
+                        targeted_usernames=usernames,
+                        mitre_technique="T1110.003 - Password Spraying",
+                        recommendation="Review activity from this source and check whether any targeted account later signed in successfully.",
                     )
                 )
     return alerts

@@ -7,7 +7,7 @@ name = "sentinel-lite"
 version = "0.1.0"
 description = "A small security log detection and triage lab."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 dependencies = []
 
 [tool.setuptools.packages.find]

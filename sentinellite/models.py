@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import Any, Optional
 
 
 @dataclass(frozen=True)
@@ -45,10 +45,11 @@ class Alert:
     rule_id: str
     severity: str
     summary: str
-    username: str
+    username: Optional[str]
     source_ip: str
     first_seen: str
     last_seen: str
     evidence_count: int
+    targeted_usernames: list[str]
     mitre_technique: str
     recommendation: str

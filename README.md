@@ -1,11 +1,11 @@
 # SentinelLite
 
-A small security log detection and triage lab built as a cybersecurity portfolio project. The first milestone reads synthetic authentication events and flags repeated failed logins from the same source address against the same account.
+A small security log detection and triage lab built as a cybersecurity portfolio project. It reads synthetic authentication events and detects repeated failed logins against one account and password spraying across several accounts.
 
 ## What it demonstrates
 
 - Python event parsing and validation
-- A transparent, explainable detection rule
+- Two transparent, explainable authentication detection rules
 - JSON output suitable for later API and dashboard work
 - A safe workflow using synthetic logs only
 
@@ -17,7 +17,12 @@ From this folder, run:
 python3 -m sentinellite.cli data/samples/auth_events.jsonl
 ```
 
-The demo should report one high-severity brute-force alert and include the username, source IP, time window, evidence count, and a suggested investigation action.
+The demo should report a brute-force alert and a password-spraying alert, with the source IP, time window, evidence, MITRE ATT&CK technique, and suggested investigation action.
+
+## Detection rules
+
+- **Brute force:** at least 5 failed logins for one username from one source IP within 10 minutes.
+- **Password spraying:** failed logins against at least 5 distinct usernames from one source IP within 10 minutes. This is a heuristic: the sample logs do not contain passwords, and shared networks can produce false positives.
 
 ## Current scope
 
@@ -26,7 +31,7 @@ This is a local learning and portfolio lab. It does not connect to real systems,
 ## Planned milestones
 
 1. Parse and validate synthetic authentication logs.
-2. Add explainable detection rules and severity levels.
+2. Add more explainable detection rules and severity levels.
 3. Add labeled scenarios and measure precision and recall.
 4. Expose alerts through a small API and demo interface.
 5. Add CI, a threat model, an architecture diagram, and an analyst runbook.
