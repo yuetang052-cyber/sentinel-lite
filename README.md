@@ -29,6 +29,10 @@ python3 -m sentinellite.evaluate data/evaluation/scenarios.json
 
 The dataset includes a benign shared-network case to demonstrate a possible password-spray false positive. These small synthetic scores explain rule behavior; they are not a claim about production accuracy. See [the evaluation notes](docs/evaluation.md) for the method and limitations.
 
+## Continuous integration
+
+GitHub Actions runs regression checks and the scenario evaluation on pushes and pull requests to `main`, using Python 3.9 and 3.12. Open the repository's **Actions** tab to see the run history.
+
 ## Detection rules
 
 - **Brute force:** at least 5 failed logins for one username from one source IP within 10 minutes.
