@@ -24,6 +24,24 @@ The demo should report a brute-force alert and a password-spraying alert, with t
 - **Brute force:** at least 5 failed logins for one username from one source IP within 10 minutes.
 - **Password spraying:** failed logins against at least 5 distinct usernames from one source IP within 10 minutes. This is a heuristic: the sample logs do not contain passwords, and shared networks can produce false positives.
 
+## Start the local dashboard
+
+Create a virtual environment and install the project dependencies:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Start the local web app:
+
+```bash
+python -m uvicorn sentinellite.web:app --reload
+```
+
+Then open `http://127.0.0.1:8000` in a browser. The JSON alert endpoint is available at `/api/alerts`, and `/docs` shows the interactive API documentation.
+
 ## Current scope
 
 This is a local learning and portfolio lab. It does not connect to real systems, block accounts, or perform network activity. The sample addresses are reserved documentation addresses.

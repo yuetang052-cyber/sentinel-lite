@@ -8,7 +8,10 @@ version = "0.1.0"
 description = "A small security log detection and triage lab."
 readme = "README.md"
 requires-python = ">=3.9"
-dependencies = []
+dependencies = [
+    "fastapi>=0.125,<0.129",
+    "uvicorn[standard]>=0.34",
+]
 
 [tool.setuptools.packages.find]
 include = ["sentinellite*"]
