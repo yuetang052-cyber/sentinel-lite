@@ -40,7 +40,7 @@ Start the local web app:
 python -m uvicorn sentinellite.web:app --reload
 ```
 
-Then open `http://127.0.0.1:8000` in a browser. The JSON alert endpoint is available at `/api/alerts`, and `/docs` shows the interactive API documentation.
+Then open `http://127.0.0.1:8000` in a browser. The dashboard can filter alerts by severity and detection rule. The JSON alert endpoint is available at `/api/alerts`, and `/docs` shows the interactive API documentation.
 
 ## Current scope
 

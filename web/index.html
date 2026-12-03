@@ -25,6 +25,12 @@
     .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 14px; }
     h2 { margin: 0; font-size: 20px; }
     .section-note { color: var(--muted); font-size: 12px; }
+    .filter-row { display: flex; align-items: end; gap: 12px; margin: 16px 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(19, 30, 46, .8); }
+    .filter-group { display: grid; gap: 5px; min-width: 170px; color: var(--muted); font-size: 12px; }
+    .filter-group select { min-height: 38px; padding: 7px 10px; border: 1px solid #34465d; border-radius: 8px; background: #0c1725; color: var(--text); font: inherit; }
+    .filter-button { min-height: 38px; padding: 7px 14px; border: 1px solid #337a78; border-radius: 8px; background: #123837; color: #d9fffb; font: inherit; font-weight: 650; cursor: pointer; }
+    .filter-button.secondary { border-color: var(--line); background: transparent; color: var(--muted); }
+    .filter-button:hover { filter: brightness(1.15); }
     #alerts { display: grid; gap: 12px; }
     .alert-card { padding: 20px; }
     .alert-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
@@ -38,7 +44,7 @@
     .recommendation { margin: 15px 0 0; padding: 11px 13px; border-left: 2px solid #3c7c84; background: #10232d; color: #c5d7e1; font-size: 13px; }
     .footer { margin-top: 28px; color: var(--muted); font-size: 12px; }
     .error { padding: 20px; border: 1px solid #75404e; border-radius: 14px; color: #fecdd3; background: #341e2a; }
-    @media (max-width: 640px) { main { width: min(100% - 24px, 1080px); padding-top: 25px; } .topline { margin-bottom: 38px; } .stats { grid-template-columns: 1fr; margin: 26px 0 32px; } .stat { padding: 15px 17px; } .stat-value { font-size: 24px; } .alert-card { padding: 16px; } .section-heading { align-items: start; flex-direction: column; gap: 4px; } }
+    @media (max-width: 640px) { main { width: min(100% - 24px, 1080px); padding-top: 25px; } .topline { margin-bottom: 38px; } .stats { grid-template-columns: 1fr; margin: 26px 0 32px; } .stat { padding: 15px 17px; } .stat-value { font-size: 24px; } .alert-card { padding: 16px; } .section-heading { align-items: start; flex-direction: column; gap: 4px; } .filter-row { align-items: stretch; flex-direction: column; } .filter-group { min-width: 0; } }
   </style>
 </head>
 <body>
@@ -54,7 +60,7 @@
     </header>
     <section class="stats" aria-label="Detection summary">
       <article class="stat"><span class="stat-label">Events analysed</span><strong class="stat-value" id="event-count">—</strong></article>
-      <article class="stat"><span class="stat-label">Alerts raised</span><strong class="stat-value" id="alert-count">—</strong></article>
+      <article class="stat"><span class="stat-label">Alerts shown</span><strong class="stat-value" id="alert-count">—</strong></article>
       <article class="stat"><span class="stat-label">Detection rules</span><strong class="stat-value">02</strong></article>
     </section>
     <section aria-labelledby="alerts-heading">
@@ -62,6 +68,25 @@
         <h2 id="alerts-heading">Recent detections</h2>
         <span class="section-note">Rule output includes supporting evidence and a suggested next step.</span>
       </div>
+      <form class="filter-row" id="filters" aria-label="Filter alerts">
+        <label class="filter-group" for="severity-filter">Severity
+          <select id="severity-filter" name="severity">
+            <option value="">All severities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+        <label class="filter-group" for="rule-filter">Detection rule
+          <select id="rule-filter" name="rule_id">
+            <option value="">All rules</option>
+            <option value="AUTH-BRUTE-FORCE-001">Brute force</option>
+            <option value="AUTH-PASSWORD-SPRAY-001">Password spraying</option>
+          </select>
+        </label>
+        <button class="filter-button" type="submit">Apply filters</button>
+        <button class="filter-button secondary" id="reset-filters" type="button">Clear</button>
+      </form>
       <div id="alerts" aria-live="polite"><div class="stat">Loading detections…</div></div>
     </section>
     <p class="footer">Demonstration only. The sample IP addresses are reserved for documentation; no live systems are queried or changed.</p>
@@ -89,7 +114,7 @@
 
       const details = document.createElement("div");
       details.className = "details";
-      [["Source IP", alert.source_ip], ["First seen", alert.first_seen], ["Last seen", alert.last_seen], ["Evidence", String(alert.evidence_count) + " events"]].forEach(([label, value]) => {
+      [["Source IP", alert.source_ip], ["First seen", formatTimestamp(alert.first_seen)], ["Last seen", formatTimestamp(alert.last_seen)], ["Evidence", String(alert.evidence_count) + " events"]].forEach(([label, value]) => {
         const item = document.createElement("span");
         const strong = document.createElement("strong");
         strong.textContent = label + ": ";
@@ -102,17 +127,28 @@
       return card;
     }
 
+    function formatTimestamp(value) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? value : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    }
+
     async function loadAlerts() {
       const region = document.getElementById("alerts");
       try {
-        const response = await fetch("/api/alerts");
+        const params = new URLSearchParams();
+        const severity = document.getElementById("severity-filter").value;
+        const ruleId = document.getElementById("rule-filter").value;
+        if (severity) params.set("severity", severity);
+        if (ruleId) params.set("rule_id", ruleId);
+        const query = params.toString();
+        const response = await fetch("/api/alerts" + (query ? "?" + query : ""));
         if (!response.ok) throw new Error("The alert API returned " + response.status);
         const data = await response.json();
         document.getElementById("event-count").textContent = String(data.event_count).padStart(2, "0");
         document.getElementById("alert-count").textContent = String(data.alert_count).padStart(2, "0");
         region.replaceChildren();
         if (data.alerts.length === 0) {
-          addText(region, "div", "stat", "No detections in this sample.");
+          addText(region, "div", "stat", "No detections match these filters.");
           return;
         }
         data.alerts.forEach((alert) => region.appendChild(renderAlert(alert)));
@@ -121,6 +157,16 @@
         addText(region, "div", "error", "Unable to load alerts. Check that the local API is running and reload this page.");
       }
     }
+
+    document.getElementById("filters").addEventListener("submit", (event) => {
+      event.preventDefault();
+      loadAlerts();
+    });
+    document.getElementById("reset-filters").addEventListener("click", () => {
+      document.getElementById("severity-filter").value = "";
+      document.getElementById("rule-filter").value = "";
+      loadAlerts();
+    });
 
     loadAlerts();
   </script>
