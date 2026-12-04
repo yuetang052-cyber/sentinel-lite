@@ -2,6 +2,10 @@
 
 A small security log detection and triage lab built as a cybersecurity portfolio project. It reads synthetic authentication events and detects repeated failed logins against one account and password spraying across several accounts.
 
+![SentinelLite recent detections with severity and rule filters](screenshots/dashboard-filters.png)
+
+![Brute-force and password-spraying alert details with severity, evidence, and triage guidance](screenshots/dashboard-alerts.png)
+
 ## What it demonstrates
 
 - Python event parsing and validation
