@@ -1,6 +1,7 @@
 """Local dashboard and JSON API for the SentinelLite sample detections."""
 
 from dataclasses import asdict
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -14,6 +15,11 @@ from sentinellite.parser import load_auth_events
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_LOG = PROJECT_ROOT / "data" / "samples" / "auth_events.jsonl"
 DASHBOARD_FILE = PROJECT_ROOT / "web" / "index.html"
+SHARED_SOURCE_IPS = {
+    value.strip()
+    for value in os.environ.get("SENTINELLITE_SHARED_SOURCE_IPS", "").split(",")
+    if value.strip()
+}
 
 app = FastAPI(
     title="SentinelLite API",
@@ -25,7 +31,9 @@ app = FastAPI(
 def get_detection_result() -> dict:
     """Analyze the bundled synthetic sample and return JSON-ready results."""
     events = load_auth_events(SAMPLE_LOG)
-    alerts = detect_brute_force(events) + detect_password_spray(events)
+    alerts = detect_brute_force(events) + detect_password_spray(
+        events, shared_source_ips=SHARED_SOURCE_IPS
+    )
     return {
         "event_count": len(events),
         "alert_count": len(alerts),

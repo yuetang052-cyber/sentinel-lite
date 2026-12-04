@@ -39,6 +39,20 @@ class DetectorBoundaryTests(unittest.TestCase):
         self.assertEqual(len(alerts), 1)
         self.assertEqual(alerts[0].evidence_count, 6)
         self.assertEqual(alerts[0].targeted_usernames, sorted(names))
+        self.assertEqual(alerts[0].severity, "high")
+
+    def test_configured_shared_egress_is_contextualized_but_not_suppressed(self) -> None:
+        source_ip = "198.51.100.50"
+        names = ["casey", "jordan", "morgan", "riley", "taylor"]
+        events = [event_at(minute, name, source_ip) for minute, name in enumerate(names)]
+
+        alerts = detect_password_spray(events, shared_source_ips={source_ip})
+
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts[0].severity, "medium")
+        self.assertEqual(alerts[0].evidence_count, 5)
+        self.assertIn("shared egress", alerts[0].summary)
+        self.assertIn("does not rule out abuse", alerts[0].recommendation)
 
     def test_separated_password_spray_bursts_create_separate_alerts(self) -> None:
         first_names = ["casey", "jordan", "morgan", "riley", "taylor"]

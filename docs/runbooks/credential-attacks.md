@@ -13,6 +13,8 @@ Record the rule ID, severity, time window, source IP, affected username or usern
 
 Treat the detection as a hypothesis. Shared office networks, VPN gateways, automated clients, and synthetic data can all affect interpretation.
 
+If an administrator has identified a source as a shared NAT or VPN egress address, configure it with `SENTINELLITE_SHARED_SOURCE_IPS` for the dashboard or `--shared-source-ip` for the CLI. SentinelLite keeps the spray alert visible and marks it medium severity with context. This is a triage aid only: a shared address can still carry malicious activity, so correlate per-account sign-ins, devices, and MFA before closing the alert.
+
 ## 2. Enrich with approved sources
 
 For a real investigation, use only data sources and access approved by the organization. Correlate with identity-provider or SIEM records for:

@@ -13,11 +13,19 @@ from sentinellite.parser import load_auth_events
 def main() -> int:
     parser = argparse.ArgumentParser(description="Detect common authentication attacks in a JSONL file.")
     parser.add_argument("log_file", type=Path, help="Path to a newline-delimited JSON log file")
+    parser.add_argument(
+        "--shared-source-ip",
+        action="append",
+        default=[],
+        help="Known shared egress IP; matching spray alerts are marked medium, not suppressed",
+    )
     args = parser.parse_args()
 
     try:
         events = load_auth_events(args.log_file)
-        alerts = detect_brute_force(events) + detect_password_spray(events)
+        alerts = detect_brute_force(events) + detect_password_spray(
+            events, shared_source_ips=set(args.shared_source_ip)
+        )
     except (OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2

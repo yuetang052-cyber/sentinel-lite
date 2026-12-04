@@ -62,6 +62,14 @@ python -m uvicorn sentinellite.web:app --reload
 
 Then open `http://127.0.0.1:8000` in a browser. The dashboard can filter alerts by severity and detection rule. The JSON alert endpoint is available at `http://127.0.0.1:8000/api/alerts`, and `http://127.0.0.1:8000/docs` shows the interactive API documentation.
 
+For a known shared NAT or VPN egress address, set `SENTINELLITE_SHARED_SOURCE_IPS` to a comma-separated list before starting the dashboard. Spray-pattern alerts from those sources remain visible with medium severity and a context note; they are not suppressed because a shared IP does not rule out abuse.
+
+```bash
+SENTINELLITE_SHARED_SOURCE_IPS="198.51.100.50,203.0.113.50" python -m uvicorn sentinellite.web:app --reload
+```
+
+The command-line detector accepts the same context with repeated `--shared-source-ip` options.
+
 ## Current scope
 
 This is a local learning and portfolio lab. It does not connect to real systems, block accounts, or perform network activity. The sample addresses are reserved documentation addresses.

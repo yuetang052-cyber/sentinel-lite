@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from datetime import timedelta
+from typing import Optional
 
 from sentinellite.models import Alert, AuthEvent
 
@@ -62,9 +63,12 @@ def detect_brute_force(
 
 
 def detect_password_spray(
-    events: list[AuthEvent], min_accounts: int = 5, window_minutes: int = 10
+    events: list[AuthEvent],
+    min_accounts: int = 5,
+    window_minutes: int = 10,
+    shared_source_ips: Optional[set[str]] = None,
 ) -> list[Alert]:
-    """Flag one source IP failing against several distinct accounts in a time window."""
+    """Flag a spray pattern, with optional context for known shared egress IPs."""
     if min_accounts < 2:
         raise ValueError("min_accounts must be at least 2")
     if window_minutes < 1:
@@ -85,11 +89,16 @@ def detect_password_spray(
 
         def add_alert(evidence: list[AuthEvent]) -> None:
             usernames = sorted({event.username for event in evidence})
+            known_shared_egress = shared_source_ips is not None and source_ip in shared_source_ips
             alerts.append(
                 Alert(
                     rule_id="AUTH-PASSWORD-SPRAY-001",
-                    severity="high",
-                    summary="One source attempted authentication against several accounts",
+                    severity="medium" if known_shared_egress else "high",
+                    summary=(
+                        "Spray-like failures from a known shared egress source"
+                        if known_shared_egress
+                        else "One source attempted authentication against several accounts"
+                    ),
                     username=None,
                     source_ip=source_ip,
                     first_seen=evidence[0].timestamp.isoformat(),
@@ -97,7 +106,11 @@ def detect_password_spray(
                     evidence_count=len(evidence),
                     targeted_usernames=usernames,
                     mitre_technique="T1110.003 - Password Spraying",
-                    recommendation="Review activity from this source and check whether any targeted account later signed in successfully.",
+                    recommendation=(
+                        "This source is configured as a shared egress IP. Keep the alert and correlate per-account sign-ins, devices, and MFA; shared egress does not rule out abuse."
+                        if known_shared_egress
+                        else "Review activity from this source and check whether any targeted account later signed in successfully."
+                    ),
                 )
             )
 

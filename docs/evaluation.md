@@ -8,7 +8,7 @@ python3 -m sentinellite.evaluate data/evaluation/scenarios.json
 
 Each scenario lists the alert rule IDs expected from a human-authored label. The evaluator runs both detection rules and compares whether each rule fired in each scenario. It reports true positives, false positives, false negatives, true negatives, precision, recall, and F1. A metric is `null` when its denominator is zero.
 
-The current dataset has eight small scenarios: brute force and password spraying at and above their thresholds, successful sign-ins, activity below the brute-force threshold, benign failures behind a shared network address, and one user mistyping a password twice before signing in successfully. The shared-network case is intentionally labelled benign to make the password-spray rule's false-positive trade-off visible.
+The current dataset has eight small scenarios: brute force and password spraying at and above their thresholds, successful sign-ins, activity below the brute-force threshold, benign failures behind a shared network address, and one user mistyping a password twice before signing in successfully. The shared-network case is intentionally labelled benign to make the password-spray rule's false-positive trade-off visible. The evaluator does not assume a trusted-network inventory; when an operator configures known shared egress IPs in the CLI or dashboard, those alerts remain visible with medium severity and contextual guidance, so the binary rule metrics still count the benign pattern as a false positive.
 
 ## Current baseline
 
