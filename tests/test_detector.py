@@ -3,13 +3,17 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from sentinellite.detector import detect_brute_force, detect_password_spray
+from sentinellite.detector import (
+    detect_brute_force,
+    detect_password_spray,
+    detect_success_after_failures,
+)
 from sentinellite.models import AuthEvent
 
 
-def event_at(minutes: int, username: str, source_ip: str) -> AuthEvent:
+def event_at(minutes: int, username: str, source_ip: str, status: str = "failed") -> AuthEvent:
     timestamp = datetime(2026, 12, 3, 10, 0, tzinfo=timezone.utc) + timedelta(minutes=minutes)
-    return AuthEvent(timestamp, username, source_ip, "failed")
+    return AuthEvent(timestamp, username, source_ip, status)
 
 
 class DetectorBoundaryTests(unittest.TestCase):
@@ -66,6 +70,44 @@ class DetectorBoundaryTests(unittest.TestCase):
         self.assertEqual([alert.evidence_count for alert in alerts], [5, 5])
         self.assertEqual(alerts[0].targeted_usernames, sorted(first_names))
         self.assertEqual(alerts[1].targeted_usernames, sorted(second_names))
+
+
+class SuccessAfterFailuresTests(unittest.TestCase):
+    def test_success_after_distributed_brute_force_is_critical(self) -> None:
+        # Failures come from five different IPs, so the per-IP brute-force rule stays quiet.
+        events = [event_at(minute, "alex", f"203.0.113.{minute + 1}") for minute in range(5)]
+        events.append(event_at(6, "alex", "203.0.113.99", "success"))
+
+        self.assertEqual(detect_brute_force(events), [])
+        alerts = detect_success_after_failures(events)
+
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts[0].severity, "critical")
+        self.assertEqual(alerts[0].username, "alex")
+        self.assertEqual(alerts[0].evidence_count, 6)
+
+    def test_success_for_sprayed_account_from_spraying_source(self) -> None:
+        names = ["casey", "jordan", "morgan", "riley", "taylor"]
+        events = [event_at(minute, name, "203.0.113.20") for minute, name in enumerate(names)]
+        events.append(event_at(6, "riley", "203.0.113.20", "success"))
+
+        alerts = detect_success_after_failures(events)
+
+        self.assertEqual(len(alerts), 1)
+        self.assertIn("failed against 5 accounts", alerts[0].recommendation)
+
+    def test_untargeted_account_on_spraying_source_is_not_flagged(self) -> None:
+        names = ["casey", "jordan", "morgan", "riley", "taylor"]
+        events = [event_at(minute, name, "203.0.113.20") for minute, name in enumerate(names)]
+        events.append(event_at(6, "sam", "203.0.113.20", "success"))
+
+        self.assertEqual(detect_success_after_failures(events), [])
+
+    def test_success_outside_window_is_not_flagged(self) -> None:
+        events = [event_at(minute, "alex", "203.0.113.10") for minute in range(5)]
+        events.append(event_at(30, "alex", "203.0.113.10", "success"))
+
+        self.assertEqual(detect_success_after_failures(events), [])
 
 
 if __name__ == "__main__":

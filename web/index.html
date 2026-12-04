@@ -61,7 +61,7 @@
     <section class="stats" aria-label="Detection summary">
       <article class="stat"><span class="stat-label">Events analysed</span><strong class="stat-value" id="event-count">—</strong></article>
       <article class="stat"><span class="stat-label">Alerts shown</span><strong class="stat-value" id="alert-count">—</strong></article>
-      <article class="stat"><span class="stat-label">Detection rules</span><strong class="stat-value">02</strong></article>
+      <article class="stat"><span class="stat-label">Detection rules</span><strong class="stat-value">03</strong></article>
     </section>
     <section aria-labelledby="alerts-heading">
       <div class="section-heading">
@@ -72,6 +72,7 @@
         <label class="filter-group" for="severity-filter">Severity
           <select id="severity-filter" name="severity">
             <option value="">All severities</option>
+            <option value="critical">Critical</option>
             <option value="high">High</option>
             <option value="medium">Medium</option>
             <option value="low">Low</option>
@@ -82,6 +83,7 @@
             <option value="">All rules</option>
             <option value="AUTH-BRUTE-FORCE-001">Brute force</option>
             <option value="AUTH-PASSWORD-SPRAY-001">Password spraying</option>
+            <option value="AUTH-SUCCESS-AFTER-FAILURES-001">Success after failures</option>
           </select>
         </label>
         <button class="filter-button" type="submit">Apply filters</button>

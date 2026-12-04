@@ -14,17 +14,17 @@ class EvaluateScenariosTests(unittest.TestCase):
     def test_baseline_metrics_are_stable(self) -> None:
         report = evaluate_scenarios(SCENARIO_FILE)
 
-        self.assertEqual(report["scenario_count"], 8)
+        self.assertEqual(report["scenario_count"], 10)
         self.assertEqual(
             report["overall"],
             {
-                "tp": 4,
+                "tp": 8,
                 "fp": 1,
                 "fn": 0,
-                "tn": 11,
-                "precision": 0.8,
+                "tn": 21,
+                "precision": 0.889,
                 "recall": 1.0,
-                "f1": 0.889,
+                "f1": 0.941,
             },
         )
 
@@ -46,6 +46,14 @@ class EvaluateScenariosTests(unittest.TestCase):
 
         self.assertTrue(scenarios["brute_force_above_threshold"]["correct"])
         self.assertTrue(scenarios["password_spray_above_threshold"]["correct"])
+
+    def test_attack_followed_by_success_raises_compromise_alert(self) -> None:
+        report = evaluate_scenarios(SCENARIO_FILE)
+        scenarios = {scenario["scenario_id"]: scenario for scenario in report["scenarios"]}
+
+        for scenario_id in ("brute_force_then_success", "password_spray_then_success"):
+            self.assertIn("AUTH-SUCCESS-AFTER-FAILURES-001", scenarios[scenario_id]["detected_alerts"])
+            self.assertTrue(scenarios[scenario_id]["correct"])
 
     def test_brief_user_mistake_followed_by_success_is_not_flagged(self) -> None:
         report = evaluate_scenarios(SCENARIO_FILE)
