@@ -84,5 +84,15 @@
       {"timestamp": "2026-12-03T14:03:00Z", "username": "riley", "source_ip": "198.51.100.50", "status": "failed"},
       {"timestamp": "2026-12-03T14:04:00Z", "username": "taylor", "source_ip": "198.51.100.50", "status": "failed"}
     ]
+  },
+  {
+    "scenario_id": "benign_user_mistypes_then_signs_in",
+    "description": "One user mistypes a password twice, then signs in successfully from the same source.",
+    "expected_alerts": [],
+    "events": [
+      {"timestamp": "2026-12-03T17:00:00Z", "username": "sam", "source_ip": "203.0.113.90", "status": "failed"},
+      {"timestamp": "2026-12-03T17:01:00Z", "username": "sam", "source_ip": "203.0.113.90", "status": "failed"},
+      {"timestamp": "2026-12-03T17:02:00Z", "username": "sam", "source_ip": "203.0.113.90", "status": "success"}
+    ]
   }
 ]

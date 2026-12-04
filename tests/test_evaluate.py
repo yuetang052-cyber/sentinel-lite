@@ -14,14 +14,14 @@ class EvaluateScenariosTests(unittest.TestCase):
     def test_baseline_metrics_are_stable(self) -> None:
         report = evaluate_scenarios(SCENARIO_FILE)
 
-        self.assertEqual(report["scenario_count"], 7)
+        self.assertEqual(report["scenario_count"], 8)
         self.assertEqual(
             report["overall"],
             {
                 "tp": 4,
                 "fp": 1,
                 "fn": 0,
-                "tn": 9,
+                "tn": 11,
                 "precision": 0.8,
                 "recall": 1.0,
                 "f1": 0.889,
@@ -46,6 +46,18 @@ class EvaluateScenariosTests(unittest.TestCase):
 
         self.assertTrue(scenarios["brute_force_above_threshold"]["correct"])
         self.assertTrue(scenarios["password_spray_above_threshold"]["correct"])
+
+    def test_brief_user_mistake_followed_by_success_is_not_flagged(self) -> None:
+        report = evaluate_scenarios(SCENARIO_FILE)
+        scenario = next(
+            scenario
+            for scenario in report["scenarios"]
+            if scenario["scenario_id"] == "benign_user_mistypes_then_signs_in"
+        )
+
+        self.assertEqual(scenario["expected_alerts"], [])
+        self.assertEqual(scenario["detected_alerts"], [])
+        self.assertTrue(scenario["correct"])
 
 
 if __name__ == "__main__":
