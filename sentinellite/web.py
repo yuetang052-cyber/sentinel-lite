@@ -8,7 +8,7 @@ from typing import Optional
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 
-from sentinellite.detector import detect_brute_force, detect_password_spray
+from sentinellite.detector import run_all_rules
 from sentinellite.parser import load_auth_events
 
 
@@ -31,9 +31,7 @@ app = FastAPI(
 def get_detection_result() -> dict:
     """Analyze the bundled synthetic sample and return JSON-ready results."""
     events = load_auth_events(SAMPLE_LOG)
-    alerts = detect_brute_force(events) + detect_password_spray(
-        events, shared_source_ips=SHARED_SOURCE_IPS
-    )
+    alerts = run_all_rules(events, shared_source_ips=SHARED_SOURCE_IPS)
     return {
         "event_count": len(events),
         "alert_count": len(alerts),

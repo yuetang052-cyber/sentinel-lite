@@ -94,5 +94,31 @@
       {"timestamp": "2026-12-03T17:01:00Z", "username": "sam", "source_ip": "203.0.113.90", "status": "failed"},
       {"timestamp": "2026-12-03T17:02:00Z", "username": "sam", "source_ip": "203.0.113.90", "status": "success"}
     ]
+  },
+  {
+    "scenario_id": "brute_force_then_success",
+    "description": "Five failed logins against one account, then a successful sign-in: the guess may have worked.",
+    "expected_alerts": ["AUTH-BRUTE-FORCE-001", "AUTH-SUCCESS-AFTER-FAILURES-001"],
+    "events": [
+      {"timestamp": "2026-12-03T18:00:00Z", "username": "alex", "source_ip": "203.0.113.100", "status": "failed"},
+      {"timestamp": "2026-12-03T18:01:00Z", "username": "alex", "source_ip": "203.0.113.100", "status": "failed"},
+      {"timestamp": "2026-12-03T18:02:00Z", "username": "alex", "source_ip": "203.0.113.100", "status": "failed"},
+      {"timestamp": "2026-12-03T18:03:00Z", "username": "alex", "source_ip": "203.0.113.100", "status": "failed"},
+      {"timestamp": "2026-12-03T18:04:00Z", "username": "alex", "source_ip": "203.0.113.100", "status": "failed"},
+      {"timestamp": "2026-12-03T18:06:00Z", "username": "alex", "source_ip": "203.0.113.100", "status": "success"}
+    ]
+  },
+  {
+    "scenario_id": "password_spray_then_success",
+    "description": "One source sprays five accounts, then signs in successfully as one of them.",
+    "expected_alerts": ["AUTH-PASSWORD-SPRAY-001", "AUTH-SUCCESS-AFTER-FAILURES-001"],
+    "events": [
+      {"timestamp": "2026-12-03T19:00:00Z", "username": "casey", "source_ip": "203.0.113.110", "status": "failed"},
+      {"timestamp": "2026-12-03T19:01:00Z", "username": "jordan", "source_ip": "203.0.113.110", "status": "failed"},
+      {"timestamp": "2026-12-03T19:02:00Z", "username": "morgan", "source_ip": "203.0.113.110", "status": "failed"},
+      {"timestamp": "2026-12-03T19:03:00Z", "username": "riley", "source_ip": "203.0.113.110", "status": "failed"},
+      {"timestamp": "2026-12-03T19:04:00Z", "username": "taylor", "source_ip": "203.0.113.110", "status": "failed"},
+      {"timestamp": "2026-12-03T19:06:00Z", "username": "riley", "source_ip": "203.0.113.110", "status": "success"}
+    ]
   }
 ]

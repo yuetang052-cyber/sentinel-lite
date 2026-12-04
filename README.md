@@ -1,6 +1,6 @@
 # SentinelLite
 
-A small security log detection and triage lab built as a cybersecurity portfolio project. It reads synthetic authentication events and detects repeated failed logins against one account and password spraying across several accounts.
+A small security log detection and triage lab built as a cybersecurity portfolio project. It reads synthetic authentication events and detects repeated failed logins against one account, password spraying across several accounts, and successful sign-ins that follow either pattern (a likely account compromise).
 
 ![SentinelLite recent detections with severity and rule filters](screenshots/dashboard-filters.png)
 
@@ -9,7 +9,7 @@ A small security log detection and triage lab built as a cybersecurity portfolio
 ## What it demonstrates
 
 - Python event parsing and validation
-- Two transparent, explainable authentication detection rules
+- Three transparent, explainable authentication detection rules
 - JSON output suitable for later API and dashboard work
 - A safe workflow using synthetic logs only
 
@@ -21,7 +21,7 @@ From this folder, run:
 python3 -m sentinellite.cli data/samples/auth_events.jsonl
 ```
 
-The demo should report a brute-force alert and a password-spraying alert, with the source IP, time window, evidence, MITRE ATT&CK technique, and suggested investigation action.
+The demo should report a brute-force alert, a password-spraying alert, and a critical success-after-failures alert, with the source IP, time window, evidence, MITRE ATT&CK technique, and suggested investigation action.
 
 ## Measure detection quality
 
@@ -41,6 +41,7 @@ GitHub Actions runs regression checks and the scenario evaluation on pushes and 
 
 - **Brute force:** at least 5 failed logins for one username from one source IP within 10 minutes.
 - **Password spraying:** failed logins against at least 5 distinct usernames from one source IP within 10 minutes. This is a heuristic: the sample logs do not contain passwords, and shared networks can produce false positives.
+- **Success after failures (critical, T1078):** a successful sign-in where, in the previous 10 minutes, the same account had at least 5 failures from any source, or the same source IP failed against at least 5 accounts including this one. Counting failures per account across all IPs also catches brute force spread over many addresses, which the per-IP rule misses.
 
 ## Security engineering notes
 
@@ -81,7 +82,7 @@ This is a local learning and portfolio lab. It does not connect to real systems,
 ## Project status
 
 - Parse and validate synthetic authentication logs.
-- Detect brute force and password spraying with explainable rules.
+- Detect brute force, password spraying, and successful sign-ins after either attack with explainable rules.
 - Review labelled scenarios and report detection metrics.
 - Expose alerts through a local API and dashboard.
 - Document the architecture, threat model, and analyst runbook.

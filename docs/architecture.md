@@ -2,7 +2,7 @@
 
 ## Scope
 
-SentinelLite is a local demonstration of a small detection pipeline. The current version reads a bundled synthetic JSONL file, applies two deterministic rules, and returns explainable alerts through a JSON API and a browser dashboard. It does not ingest live telemetry, retain cases, block traffic, or modify accounts.
+SentinelLite is a local demonstration of a small detection pipeline. The current version reads a bundled synthetic JSONL file, applies three deterministic rules, and returns explainable alerts through a JSON API and a browser dashboard. It does not ingest live telemetry, retain cases, block traffic, or modify accounts.
 
 ## Component flow
 
@@ -16,8 +16,10 @@ flowchart LR
     P --> E[AuthEvent objects]
     E --> R1[Brute-force rule]
     E --> R2[Password-spraying rule]
+    E --> R3[Success-after-failures rule]
     R1 --> O[Alert objects]
     R2 --> O
+    R3 --> O
     O -->|JSON response| B
 ```
 
@@ -26,7 +28,7 @@ flowchart LR
 1. The browser requests `/` and receives the static dashboard from `web/index.html`.
 2. The dashboard requests `/api/alerts`; optional `severity` and `rule_id` query parameters narrow the returned alerts.
 3. The API reads the fixed sample file, parses each JSON line, and validates required authentication fields.
-4. The detector runs the brute-force and password-spraying rules against normalized events.
+4. The detector runs the brute-force, password-spraying, and success-after-failures rules against normalized events.
 5. The API serializes the alert objects. The dashboard renders the returned data with DOM text nodes.
 
 ## Trust boundaries and data

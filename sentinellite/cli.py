@@ -6,7 +6,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from sentinellite.detector import detect_brute_force, detect_password_spray
+from sentinellite.detector import run_all_rules
 from sentinellite.parser import load_auth_events
 
 
@@ -23,9 +23,7 @@ def main() -> int:
 
     try:
         events = load_auth_events(args.log_file)
-        alerts = detect_brute_force(events) + detect_password_spray(
-            events, shared_source_ips=set(args.shared_source_ip)
-        )
+        alerts = run_all_rules(events, shared_source_ips=set(args.shared_source_ip))
     except (OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2

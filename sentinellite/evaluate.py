@@ -6,13 +6,18 @@ import sys
 from pathlib import Path
 from typing import Callable, Optional, Union
 
-from sentinellite.detector import detect_brute_force, detect_password_spray
+from sentinellite.detector import (
+    detect_brute_force,
+    detect_password_spray,
+    detect_success_after_failures,
+)
 from sentinellite.models import Alert, AuthEvent
 
 
 RULES: dict[str, Callable[[list[AuthEvent]], list[Alert]]] = {
     "AUTH-BRUTE-FORCE-001": detect_brute_force,
     "AUTH-PASSWORD-SPRAY-001": detect_password_spray,
+    "AUTH-SUCCESS-AFTER-FAILURES-001": detect_success_after_failures,
 }
 
 
