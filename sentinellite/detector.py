@@ -25,27 +25,39 @@ def detect_brute_force(
     for (username, source_ip), attempts in sorted(failures.items()):
         attempts.sort(key=lambda event: event.timestamp)
         left = 0
+        active_start = -1
+        active_end = -1
+
+        def add_alert(evidence: list[AuthEvent]) -> None:
+            alerts.append(
+                Alert(
+                    rule_id="AUTH-BRUTE-FORCE-001",
+                    severity="high",
+                    summary=f"Repeated failed logins for account '{username}'",
+                    username=username,
+                    source_ip=source_ip,
+                    first_seen=evidence[0].timestamp.isoformat(),
+                    last_seen=evidence[-1].timestamp.isoformat(),
+                    evidence_count=len(evidence),
+                    targeted_usernames=[username],
+                    mitre_technique="T1110 - Brute Force",
+                    recommendation="Review the source and account activity; confirm whether the attempts were authorised.",
+                )
+            )
+
         for right, current in enumerate(attempts):
             while current.timestamp - attempts[left].timestamp > window:
                 left += 1
             count = right - left + 1
-            if count == threshold:
-                evidence = attempts[left : right + 1]
-                alerts.append(
-                    Alert(
-                        rule_id="AUTH-BRUTE-FORCE-001",
-                        severity="high",
-                        summary=f"Repeated failed logins for account '{username}'",
-                        username=username,
-                        source_ip=source_ip,
-                        first_seen=evidence[0].timestamp.isoformat(),
-                        last_seen=current.timestamp.isoformat(),
-                        evidence_count=len(evidence),
-                        targeted_usernames=[username],
-                        mitre_technique="T1110 - Brute Force",
-                        recommendation="Review the source and account activity; confirm whether the attempts were authorised.",
-                    )
-                )
+            if count >= threshold:
+                if active_start < 0:
+                    active_start = left
+                active_end = right
+            elif active_start >= 0:
+                add_alert(attempts[active_start : active_end + 1])
+                active_start = -1
+        if active_start >= 0:
+            add_alert(attempts[active_start : active_end + 1])
     return alerts
 
 
@@ -68,25 +80,39 @@ def detect_password_spray(
     for source_ip, attempts in sorted(failures.items()):
         attempts.sort(key=lambda event: event.timestamp)
         left = 0
+        active_start = -1
+        active_end = -1
+
+        def add_alert(evidence: list[AuthEvent]) -> None:
+            usernames = sorted({event.username for event in evidence})
+            alerts.append(
+                Alert(
+                    rule_id="AUTH-PASSWORD-SPRAY-001",
+                    severity="high",
+                    summary="One source attempted authentication against several accounts",
+                    username=None,
+                    source_ip=source_ip,
+                    first_seen=evidence[0].timestamp.isoformat(),
+                    last_seen=evidence[-1].timestamp.isoformat(),
+                    evidence_count=len(evidence),
+                    targeted_usernames=usernames,
+                    mitre_technique="T1110.003 - Password Spraying",
+                    recommendation="Review activity from this source and check whether any targeted account later signed in successfully.",
+                )
+            )
+
         for right, current in enumerate(attempts):
             while current.timestamp - attempts[left].timestamp > window:
                 left += 1
             evidence = attempts[left : right + 1]
             usernames = sorted({event.username for event in evidence})
-            if len(usernames) == min_accounts:
-                alerts.append(
-                    Alert(
-                        rule_id="AUTH-PASSWORD-SPRAY-001",
-                        severity="high",
-                        summary="One source attempted authentication against several accounts",
-                        username=None,
-                        source_ip=source_ip,
-                        first_seen=evidence[0].timestamp.isoformat(),
-                        last_seen=current.timestamp.isoformat(),
-                        evidence_count=len(evidence),
-                        targeted_usernames=usernames,
-                        mitre_technique="T1110.003 - Password Spraying",
-                        recommendation="Review activity from this source and check whether any targeted account later signed in successfully.",
-                    )
-                )
+            if len(usernames) >= min_accounts:
+                if active_start < 0:
+                    active_start = left
+                active_end = right
+            elif active_start >= 0:
+                add_alert(attempts[active_start : active_end + 1])
+                active_start = -1
+        if active_start >= 0:
+            add_alert(attempts[active_start : active_end + 1])
     return alerts

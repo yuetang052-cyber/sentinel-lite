@@ -24,6 +24,33 @@
     ]
   },
   {
+    "scenario_id": "brute_force_above_threshold",
+    "description": "Seven failed logins target one account; the alert should retain all evidence.",
+    "expected_alerts": ["AUTH-BRUTE-FORCE-001"],
+    "events": [
+      {"timestamp": "2026-12-03T15:00:00Z", "username": "alex", "source_ip": "203.0.113.60", "status": "failed"},
+      {"timestamp": "2026-12-03T15:01:00Z", "username": "alex", "source_ip": "203.0.113.60", "status": "failed"},
+      {"timestamp": "2026-12-03T15:02:00Z", "username": "alex", "source_ip": "203.0.113.60", "status": "failed"},
+      {"timestamp": "2026-12-03T15:03:00Z", "username": "alex", "source_ip": "203.0.113.60", "status": "failed"},
+      {"timestamp": "2026-12-03T15:04:00Z", "username": "alex", "source_ip": "203.0.113.60", "status": "failed"},
+      {"timestamp": "2026-12-03T15:05:00Z", "username": "alex", "source_ip": "203.0.113.60", "status": "failed"},
+      {"timestamp": "2026-12-03T15:06:00Z", "username": "alex", "source_ip": "203.0.113.60", "status": "failed"}
+    ]
+  },
+  {
+    "scenario_id": "password_spray_above_threshold",
+    "description": "One source targets six distinct accounts; the alert should include all six.",
+    "expected_alerts": ["AUTH-PASSWORD-SPRAY-001"],
+    "events": [
+      {"timestamp": "2026-12-03T16:00:00Z", "username": "casey", "source_ip": "203.0.113.70", "status": "failed"},
+      {"timestamp": "2026-12-03T16:01:00Z", "username": "jordan", "source_ip": "203.0.113.70", "status": "failed"},
+      {"timestamp": "2026-12-03T16:02:00Z", "username": "morgan", "source_ip": "203.0.113.70", "status": "failed"},
+      {"timestamp": "2026-12-03T16:03:00Z", "username": "riley", "source_ip": "203.0.113.70", "status": "failed"},
+      {"timestamp": "2026-12-03T16:04:00Z", "username": "taylor", "source_ip": "203.0.113.70", "status": "failed"},
+      {"timestamp": "2026-12-03T16:05:00Z", "username": "jamie", "source_ip": "203.0.113.70", "status": "failed"}
+    ]
+  },
+  {
     "scenario_id": "successful_signins",
     "description": "Several accounts sign in successfully from one source.",
     "expected_alerts": [],
